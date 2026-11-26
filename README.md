@@ -1,0 +1,38 @@
+# Reprice a Claude Code workload
+
+If you moved last week's Claude Code traffic to a different API provider, what would the same tokens cost? This Python command applies one or two flat rate cards to a single model in a ccusage daily export. It reads the file locally, needs no API key, and makes no network requests.
+
+## Try the example
+
+Download the repository or place `ccusage_reprice.py` and `example.json` in the same folder. With Python 3.8 or newer, run the following command there. On Windows you can use `py -3` in place of `python3`.
+
+```sh
+python3 ccusage_reprice.py example.json --model claude-fable-5-2 --quote Claude-Code-1 1.8350 9.1760 0.0459 2.2940 3.6710 --quote Claude-Code-2 3.0590 15.2940 0.0765 3.8240 6.1180
+```
+
+The example uses fictional traffic for two days. The first quote gives **$0.949720–$1.046110**. The second gives **$1.583040–$1.743620**. Applying both quotes to the same cache lifetime mix puts the extra cost of the second at **$0.633320–$0.697510**.
+
+## Use your own counts and quotes
+
+1. In an environment with ccusage installed, export a representative period. This example selects November 1–7, 2026. Change both dates for your workload.
+
+   ```sh
+   ccusage claude daily --since 20261101 --until 20261107 --json --no-cost > usage.json
+   ```
+
+2. Replace `example.json` with `usage.json` and use an exact `modelName` from the report. The command lists other models it excluded. To read from a pipe, use `-` as the filename.
+3. Replace the name and the five prices after each `--quote`. Use USD per million tokens in this order.
+
+   | Input | Output | Cache read | 5-minute cache write | 1-hour cache write |
+   | --- | --- | --- | --- | --- |
+   | Uncached input | Generated output | Previously written tokens read from cache | Tokens written at 5m TTL | Tokens written at 1h TTL |
+
+One quote gives a budget. Two quotes also give the signed difference, second minus first. Any provider's flat token rates work. For tiered pricing, daily model totals cannot identify which requests crossed a context threshold. Calculate those requests separately using the applicable rate card. Minimum charges, subscriptions, tax and other invoice adjustments also need separate treatment.
+
+The export can confirm some one-hour writes in `cacheCreation1hTokens`. The remaining writes include five-minute writes and can include records whose lifetime was never reported. The tool prices that remainder once at each lifetime and compares the quotes with the same assumption on both sides. A report with inconsistent category totals raises an error. Any unexplained excess in the reported daily total is shown separately and excluded from pricing. [ccusage JSON fields](https://ccusage.com/guide/json-output#cache-write-ttl-split)
+
+## 用已有用量比较两条线路
+
+把同一型号在一段时间内的普通输入、输出、缓存读取和缓存写入量，分别套入两份报价。示例使用千流在 2026 年 11 月 26 日展示的两组美元单价。试算其他供应商时，直接替换命令中的五个价格。整份用量文件留在本机。如需千流核价，可向客服提供型号、汇总数量和希望试接的日期。[查看当前分组价格](https://www.plusapi.cn/pricing?keyword=claude-fable-5-2) · [千流预算示例和客服入口](https://www.plusapi.cn/news/focus/225)
+
+Maintained independently by Qianliu API. The sample uses two of its public rate cards.

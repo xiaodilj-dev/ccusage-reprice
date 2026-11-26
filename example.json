@@ -1,0 +1,27 @@
+{
+  "daily": [
+    {
+      "date": "2026-11-02",
+      "inputTokens": 110000,
+      "outputTokens": 25000,
+      "cacheReadTokens": 700000,
+      "cacheCreationTokens": 80000,
+      "totalTokens": 915000,
+      "modelBreakdowns": [
+        {"modelName": "claude-fable-5-2", "inputTokens": 100000, "outputTokens": 20000, "cacheReadTokens": 700000, "cacheCreationTokens": 80000, "cacheCreation1hTokens": 30000},
+        {"modelName": "another-model", "inputTokens": 10000, "outputTokens": 5000, "cacheReadTokens": 0, "cacheCreationTokens": 0}
+      ]
+    },
+    {
+      "date": "2026-11-04",
+      "inputTokens": 70000,
+      "outputTokens": 15000,
+      "cacheReadTokens": 300000,
+      "cacheCreationTokens": 20000,
+      "totalTokens": 405000,
+      "modelBreakdowns": [
+        {"modelName": "claude-fable-5-2", "inputTokens": 70000, "outputTokens": 15000, "cacheReadTokens": 300000, "cacheCreationTokens": 20000}
+      ]
+    }
+  ]
+}
