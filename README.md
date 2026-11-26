@@ -47,4 +47,10 @@ To compare your usage with the direct API, replace the second `--quote` in the e
 
 把同一型号在一段时间内的普通输入、输出、缓存读取和缓存写入量，分别套入两份报价。示例使用千流在 2026 年 11 月 26 日展示的两组美元单价。试算其他供应商时，直接替换命令中的五个价格。整份用量文件留在本机。如需千流核价，可向客服提供型号、汇总数量和希望试接的日期。[查看当前分组价格](https://www.plusapi.cn/pricing?keyword=claude-fable-5-2) · [千流预算示例和客服入口](https://www.plusapi.cn/news/focus/225)
 
+## Try the group you priced
+
+The calculator runs without an account. If you decide to test Qianliu, create a token in the same group you priced, such as `Claude-Code-1`. In a separate Claude Code session, set `ANTHROPIC_BASE_URL` to `https://www.plusapi.cn` and `ANTHROPIC_AUTH_TOKEN` to your own Qianliu token. Choose the exact model from your estimate. Run one small task you can grade, then compare the result and all usage-log entries from that session, including retries and cache charges. The trial uses your paid balance. [Create a Qianliu account](https://www.plusapi.cn/register?channel=c_8evnw2py) · [Claude Code setup guide](https://docs.plusapi.cn/tutorials/plugins-7010249)
+
+试接前，先在千流按刚才核价的分组创建令牌。用单独的 Claude Code 会话做一项你知道怎样验收的小任务，再到使用日志核对这段时间的全部扣费。一次任务可能产生多次请求。[注册千流](https://www.plusapi.cn/register?channel=c_8evnw2py) · [Claude Code 接入图解](https://docs.plusapi.cn/tutorials/plugins-7010249)
+
 Maintained independently by Qianliu API. The sample uses two of its public rate cards.
