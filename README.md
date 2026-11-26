@@ -31,6 +31,18 @@ One quote gives a budget. Two quotes also give the signed difference, second min
 
 The export can confirm some one-hour writes in `cacheCreation1hTokens`. The remaining writes include five-minute writes and can include records whose lifetime was never reported. The tool prices that remainder once at each lifetime and compares the quotes with the same assumption on both sides. A report with inconsistent category totals raises an error. Any unexplained excess in the reported daily total is shown separately and excluded from pricing. [ccusage JSON fields](https://ccusage.com/guide/json-output#cache-write-ttl-split)
 
+## Compare a gateway quote with the direct API
+
+For `claude-fable-5-2`, the same two days in `example.json` produce the estimates below. Rates are USD per million tokens, checked on November 27, 2026. The last column is the estimated token charge in USD for the sample. [Anthropic standard API pricing](https://platform.claude.com/docs/en/about-claude/pricing#model-pricing) · [Qianliu group pricing](https://www.plusapi.cn/pricing?keyword=claude-fable-5-2)
+
+| Rate card | Input | Output | Cache read | 5m write | 1h write | Sample total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qianliu · Claude-Code-1 | 1.8350 | 9.1760 | 0.0459 | 2.2940 | 3.6710 | 0.949720–1.046110 |
+| Anthropic · standard API | 8.00 | 40.00 | 0.20 | 10.00 | 16.00 | 4.140000–4.560000 |
+| Qianliu · Anthropic-Claude-1 | 11.44 | 57.20 | 0.2860 | 14.30 | 22.88 | 5.920200–6.520800 |
+
+To compare your usage with the direct API, replace the second `--quote` in the example command with `--quote Anthropic-standard 8 40 0.20 10 16`. Use your contracted rates if you have a discount. The table assumes standard interactive traffic and identical billable counts. A switch can change cache hits, retries and the work completed. Before moving a team workload, run one representative task on the intended route and compare its result and usage record. Keep subscriptions, batch pricing and separately billed tools out of this token-only comparison.
+
 ## 用已有用量比较两条线路
 
 把同一型号在一段时间内的普通输入、输出、缓存读取和缓存写入量，分别套入两份报价。示例使用千流在 2026 年 11 月 26 日展示的两组美元单价。试算其他供应商时，直接替换命令中的五个价格。整份用量文件留在本机。如需千流核价，可向客服提供型号、汇总数量和希望试接的日期。[查看当前分组价格](https://www.plusapi.cn/pricing?keyword=claude-fable-5-2) · [千流预算示例和客服入口](https://www.plusapi.cn/news/focus/225)
