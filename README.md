@@ -4,7 +4,7 @@ If you moved last week's Claude Code traffic to a different API provider, what w
 
 ## Try the example
 
-Download the repository or place `ccusage_reprice.py` and `example.json` in the same folder. With Python 3.8 or newer, run the following command there. On Windows you can use `py -3` in place of `python3`.
+[Download the example ZIP for v1.0.0](https://github.com/xiaodilj-dev/ccusage-reprice/releases/download/v1.0.0/ccusage-reprice-1.0.0.zip) and extract it. Open a terminal in the extracted folder and run the following command with Python 3.8 or newer. On Windows you can use `py -3` in place of `python3`.
 
 ```sh
 python3 ccusage_reprice.py example.json --model claude-fable-5-2 --quote Claude-Code-1 1.8350 9.1760 0.0459 2.2940 3.6710 --quote Claude-Code-2 3.0590 15.2940 0.0765 3.8240 6.1180
