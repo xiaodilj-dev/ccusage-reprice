@@ -43,6 +43,12 @@ For `claude-fable-5-2`, the same two days in `example.json` produce the estimate
 
 To compare your usage with the direct API, replace the second `--quote` in the example command with `--quote Anthropic-standard 8 40 0.20 10 16`. Use your contracted rates if you have a discount. The table assumes standard interactive traffic and identical billable counts. A switch can change cache hits, retries and the work completed. Before moving a team workload, run one representative task on the intended route and compare its result and usage record. Keep subscriptions, batch pricing and separately billed tools out of this token-only comparison.
 
+### If your team already pays for Claude Code
+
+Check how much of the next workload your seat covers. Fable usage within an eligible Max, Ultra or Team premium seat’s allowance can cost $0 extra. Pro and Team standard seats use pay-as-you-go credits for Fable 5.2 after the November launch offer. Monthly credits granted to a Claude Console organization cover eligible API workloads and exclude interactive Claude Code sessions. [Fable on each plan](https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan) · [Console credit coverage](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)
+
+For usage billed to a bundle, multiply each standard token rate by the amount paid divided by the bundle’s face value. For example, a $1,000 bundle bought for $700 and fully used gives a factor of 0.70. Replace the **second** quote in the example command with `--quote Fable-bundle-fully-used 5.60 28 0.14 7 11.20`. With the fictional data, this gives $2.898000–$3.192000 for the bundle and $0.949720–$1.046110 for Qianliu’s first group. If your existing balance covers the work, you can run it without another purchase. Prices checked November 28, 2026. [Usage bundle prices](https://support.claude.com/en/articles/14246112-buy-usage-bundles) · [中文席位与用量包算例](https://www.plusapi.cn/news/focus/225)
+
 ## 用已有用量比较两条线路
 
 把同一型号在一段时间内的普通输入、输出、缓存读取和缓存写入量，分别套入两份报价。示例使用千流在 2026 年 11 月 26 日展示的两组美元单价。试算其他供应商时，直接替换命令中的五个价格。整份用量文件留在本机。如需千流核价，可向客服提供型号、汇总数量和希望试接的日期。[查看当前分组价格](https://www.plusapi.cn/pricing?keyword=claude-fable-5-2) · [千流预算示例和客服入口](https://www.plusapi.cn/news/focus/225)
