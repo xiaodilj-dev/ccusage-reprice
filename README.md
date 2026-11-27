@@ -54,3 +54,7 @@ The calculator runs without an account. If you decide to test Qianliu, create a 
 试接前，先在千流按刚才核价的分组创建令牌。用单独的 Claude Code 会话做一项你知道怎样验收的小任务，再到使用日志核对这段时间的全部扣费。一次任务可能产生多次请求。[注册千流](https://www.plusapi.cn/register?channel=c_8evnw2py) · [Claude Code 接入图解](https://docs.plusapi.cn/tutorials/plugins-7010249)
 
 Maintained independently by Qianliu API. The sample uses two of its public rate cards.
+
+## Get a quote for your team
+
+[Request a team quote by email](mailto:2581198389@qq.com?subject=Team%20pricing%20from%20ccusage-reprice&body=Model%20and%20current%20billing%20period%3A%0D%0AEstimated%20monthly%20uncached%20input%20%2F%20output%20tokens%3A%0D%0AEstimated%20monthly%20cache%20reads%20%2F%20writes%20(if%20known)%3A%0D%0APreferred%20trial%20date%20(optional)%3A). Share the model and rounded monthly token counts. We can identify a Qianliu group and estimate the charge for that workload before you sign up. Your prompts, API keys and ccusage file stay on your machine.
