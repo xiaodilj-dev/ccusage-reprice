@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Claude Code 用量核价单 · 千流 API</title>
+<style>
+:root{color-scheme:light;--ink:#182f4d;--line:#b9c7db;--muted:#495d76;--blue:#214c95;--paper:#fff;--shade:#eef4fb}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#e8edf3;font:16px/1.55 "Source Sans 3","Microsoft YaHei",sans-serif}
+main{max-width:970px;margin:2.5rem auto;background:var(--paper);padding:clamp(1rem,5vw,4rem);border-top:7px solid var(--ink)}
+h1,h2,p{margin:0 0 .6rem}
+h1{font-size:clamp(1.7rem,4.7vw,3rem);line-height:1.2;letter-spacing:-.04em}
+h2{font-size:1.18rem}
+.intro,.hint,.meta,footer{color:var(--muted)}
+.source{margin:1.5rem 0;padding:1rem 0;border-block:1px solid var(--line)}
+.actions,.model,.links{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem}
+.actions{margin-bottom:.65rem}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:2.65rem;border:1px solid var(--line);border-radius:3px;background:white;padding:.38rem .72rem;cursor:pointer}
+#pick{background:var(--blue);border-color:var(--blue);color:white}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #cc7400;outline-offset:2px}
+.model{padding:.4rem 0}.model select{max-width:100%}
+.hint,.meta,footer,details{font-size:.9rem}.meta{overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+th,td{padding:.45rem .5rem;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}thead th{background:var(--shade);font-size:.91rem}
+tbody th{font-weight:normal}
+input[data-rate]{width:100%;border:1px solid var(--line);border-radius:2px;text-align:right;padding:.3rem .4rem;min-height:2.33rem;font-variant-numeric:tabular-nums}
+td.count{overflow-wrap:anywhere}
+.results{padding:1rem 0 0;font-variant-numeric:tabular-nums}
+.results div{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line);padding:.45rem .2rem}
+.results output{font-weight:650;text-align:right;overflow-wrap:anywhere}
+.results .delta{border-bottom:3px double var(--ink);font-weight:700;color:var(--blue)}
+.error{color:#8b2328;font-weight:650}
+details{margin-top:.9rem}summary{cursor:pointer}
+code{overflow-wrap:anywhere}
+footer{margin-top:1.65rem;padding-top:1rem;border-top:1px solid var(--line)}
+a{color:var(--blue);text-underline-offset:.2em}
+@media(max-width:560px){main{margin:0;min-height:100vh;padding:1rem .8rem 1.5rem}th,td{padding:.4rem .18rem}body{font-size:14px}.results div{gap:.5rem}.actions{gap:.5rem}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Claude Code 用量核价单</h1>
+  <p class="intro">用同一批 token 比较两份固定单价。日用量文件只在本机读取。</p>
+  <section class="source" aria-label="用量来源">
+    <div class="actions">
+      <button id="pick" type="button">打开本机用量 JSON</button>
+      <input hidden id="file" type="file" accept=".json,application/json">
+      <button id="demo" type="button">载入虚构示例</button>
+    </div>
+    <p id="source" class="meta" role="status"></p>
+    <div class="model"><label for="model">核价模型</label><select id="model"></select></div>
+    <details><summary>怎样导出用量？</summary>
+      <p>在已安装 ccusage 的环境中运行 <code>ccusage claude daily --json --no-cost &gt; usage.json</code>。可以加 <code>--since YYYYMMDD --until YYYYMMDD</code> 选定期间，然后在此打开文件。</p>
+    </details>
+  </section>
+  <section aria-labelledby="rate-title">
+    <h2 id="rate-title">两份报价</h2>
+    <p class="hint" id="quoteHint"></p>
+    <table aria-label="用量与美元单价">
+      <thead><tr><th scope="col">计费项</th><th scope="col">token 数</th><th scope="col">报价 A</th><th scope="col">报价 B</th></tr></thead>
+      <tbody id="prices"></tbody>
+    </table>
+    <p id="allocation" class="hint"></p>
+    <p id="calcError" class="error" role="status"></p>
+    <div class="results" aria-label="费用估算（美元）" aria-live="polite">
+      <div><span>报价 A 合计</span><output id="totalA">—</output></div>
+      <div><span>报价 B 合计</span><output id="totalB">—</output></div>
+      <div class="delta"><span>B 减 A</span><output id="difference">—</output></div>
+    </div>
+    <details><summary>怎样读这个差额？</summary>
+      <p>正数表示 B 更贵，负数表示 B 更便宜。两份报价使用同一种缓存期限假设。区间跨过零时，需要更细的缓存写入记录才能判断哪份更省。</p>
+      <p>日汇总只能用于固定单价。按每次请求的上下文长度分档时，请逐次核算。订阅费、最低消费、税费和实付折扣另计。</p>
+    </details>
+  </section>
+  <footer><p>千流 API 维护。打算迁移真实任务时，可先核对分组现价，再用一项可验收的小任务检查实付账单。</p>
+    <nav class="links" aria-label="千流试接">
+      <a href="https://www.plusapi.cn/pricing">核对千流现价</a>
+      <a href="https://www.plusapi.cn/news/focus/225">试接与账单示例</a>
+      <a href="https://www.plusapi.cn/register?channel=c_8evnw2py">注册千流试接</a>
+      <a href="mailto:2581198389@qq.com?subject=Claude%20Code%20%E6%9C%AC%E5%9C%B0%E6%A0%B8%E4%BB%B7%E5%8D%95%EF%BC%9A%E5%9B%A2%E9%98%9F%E8%AF%95%E6%8E%A5">向千流询问团队报价</a>
+    </nav>
+  </footer>
+</main>
+<script>
+"use strict";
+const ids = id => document.getElementById(id);
+const categories = ["inputTokens","outputTokens","cacheReadTokens","cacheCreationTokens"];
+const labels = ["普通输入","输出","缓存读取","5 分钟写入","1 小时写入"];
+const sampleModel = "claude-fable-5-2";
+const sampleRates = [["1.8350","9.1760","0.0459","2.2940","3.6710"],
+                     ["3.0590","15.2940","0.0765","3.8240","6.1180"]];
+const sample = {daily:[
+  {date:"2026-11-02",inputTokens:110000,outputTokens:25000,cacheReadTokens:700000,cacheCreationTokens:80000,totalTokens:915000,
+   modelBreakdowns:[{modelName:sampleModel,inputTokens:100000,outputTokens:20000,cacheReadTokens:700000,cacheCreationTokens:80000,cacheCreation1hTokens:30000},
+                    {modelName:"another-model",inputTokens:10000,outputTokens:5000,cacheReadTokens:0,cacheCreationTokens:0}]},
+  {date:"2026-11-04",inputTokens:70000,outputTokens:15000,cacheReadTokens:300000,cacheCreationTokens:20000,totalTokens:405000,
+   modelBreakdowns:[{modelName:sampleModel,inputTokens:70000,outputTokens:15000,cacheReadTokens:300000,cacheCreationTokens:20000}]}
+]};
+
+function tokens(row,key) {
+  if (!Number.isSafeInteger(row[key]) || row[key]<0) throw Error(key+" 须为可精确表示的非负整数。");
+  return BigInt(row[key]);
+}
+function readReport(report) {
+  if (!Array.isArray(report?.daily)) throw Error("请使用 ccusage claude daily 的 JSON 日报。");
+  const dates=new Set(), models=new Map();
+  let unpriced=0n;
+  for(const day of report.daily) {
+    const date=day?.date;
+    if(typeof date!=="string" || !/^\d{4}-\d\d-\d\d$/.test(date) || date.startsWith("0000") || !Number.isFinite(Date.parse(date)) ||
+       new Date(date).toISOString().slice(0,10)!==date || dates.has(date))
+      throw Error("日报中有无效或重复的日期。");
+    dates.add(date);
+    if(!Array.isArray(day.modelBreakdowns)) throw Error(date+" 缺少按模型明细。");
+    const dayTotals=[0n,0n,0n,0n], seen=new Set();
+    for(const entry of day.modelBreakdowns) {
+      const name=entry?.modelName;
+      if(typeof name!=="string" || !name.trim() || seen.has(name)) throw Error(date+" 的模型名为空或重复。");
+      seen.add(name);
+      const counts=categories.map(key=>tokens(entry,key));
+      const hour="cacheCreation1hTokens" in entry ? tokens(entry,"cacheCreation1hTokens") : 0n;
+      if(hour>counts[3]) throw Error(date+" 的一小时写入多于写入总量。");
+      if(!models.has(name)) models.set(name,{counts:[0n,0n,0n,0n],hour:0n,days:[]});
+      const model=models.get(name);
+      counts.forEach((n,i)=>{dayTotals[i]+=n;model.counts[i]+=n;});
+      model.hour+=hour;
+      model.days.push(date);
+    }
+    if(categories.some((key,i)=>tokens(day,key)!==dayTotals[i])) throw Error(date+" 的分项与日汇总不一致。");
+    const remainder=tokens(day,"totalTokens")-dayTotals.reduce((a,b)=>a+b,0n);
+    if(remainder<0n) throw Error(date+" 的总量低于已分类用量。");
+    unpriced+=remainder;
+  }
+  if(!models.size) throw Error("日报中没有按模型划分的用量。");
+  for(const m of models.values()) m.days.sort();
+  return {models,unpriced};
+}
+
+// 单价按十位小数存为整数。端点差在舍入之前按同一缓存期限配对。
+const scale=10000000000n;
+function rate(value) {
+  const s=value.trim();
+  if(!/^(?:\d{1,14}(?:\.\d{0,10})?|\.\d{1,10})$/.test(s)) throw Error("请输入非负美元单价，最多 10 位小数。");
+  const [whole,fraction=""]=s.split(".");
+  return BigInt(whole||"0")*scale+BigInt(fraction.padEnd(10,"0"));
+}
+function endpoints(m,prices) {
+  const p=prices.map(rate), c=m.counts;
+  const fixed=c[0]*p[0]+c[1]*p[1]+c[2]*p[2]+m.hour*p[4];
+  const unknown=c[3]-m.hour;
+  return [fixed+unknown*p[3],fixed+unknown*p[4]];
+}
+function dollars(value) {
+  const amount=value<0n?-value:value;
+  let micros=amount/scale;
+  const twiceRemainder=2n*(amount%scale);
+  if(twiceRemainder>scale || (twiceRemainder===scale && micros%2n===1n)) micros++;
+  return (value<0n&&micros!==0n?"−":"")+"$"+(micros/1000000n).toLocaleString("en-US")+"."+
+         (micros%1000000n).toString().padStart(6,"0");
+}
+function priceRange([a,b]) {
+  const low=dollars(a<b?a:b),high=dollars(a<b?b:a);
+  return low===high?low:low+" ～ "+high;
+}
+function decodeReport(buffer) {
+  const b=new Uint8Array(buffer);
+  let encoding="utf-8";
+  if((b[0]===255&&b[1]===254)||b[1]===0) encoding="utf-16le";
+  else if((b[0]===254&&b[1]===255)||b[0]===0) encoding="utf-16be";
+  return JSON.parse(new TextDecoder(encoding,{fatal:true}).decode(b));
+}
+let current, fileLabel, isDemo, generation=0;
+const remembered=new Map(), countCells=[], fields=[[],[]];
+function makeRows() {
+  labels.forEach((label,i)=>{
+    const row=ids("prices").insertRow(), head=document.createElement("th");
+    head.scope="row";head.textContent=label;row.append(head);
+    const count=row.insertCell();count.className="count";countCells.push(count);
+    ["A","B"].forEach((letter,side)=>{
+      const input=document.createElement("input");
+      input.type="text";input.inputMode="decimal";input.dataset.rate="";
+      input.setAttribute("aria-label","报价 "+letter+"，"+label+"，美元每百万 token");
+      input.addEventListener("input",()=>{remembered.set(ids("model").value,fields.map(list=>list.map(e=>e.value)));calculate();});
+      fields[side][i]=input;row.insertCell().append(input);
+    });
+  });
+}
+function clearAmounts() {
+  for(const id of ["totalA","totalB","difference"]) ids(id).textContent="—";
+}
+function calculate() {
+  clearAmounts();
+  if(!current) return;
+  const totals=[];
+  let message="";
+  fields.forEach((list,side)=>{
+    const name=side?"B":"A", values=list.map(el=>el.value);
+    for(const el of list) el.removeAttribute("aria-invalid");
+    if(values.some(v=>!v.trim())) {message="请填齐要比较的五项单价，免费项填 0。";return;}
+    try {
+      totals[side]=endpoints(current.models.get(ids("model").value),values);
+      ids("total"+name).textContent=priceRange(totals[side]);
+    } catch(error) {
+      message=error.message;
+      for(const el of list) {try{rate(el.value);}catch{el.setAttribute("aria-invalid","true");}}
+    }
+  });
+  if(totals[0]&&totals[1]) ids("difference").textContent=priceRange(totals[1].map((v,i)=>v-totals[0][i]));
+  ids("calcError").textContent=message;
+}
+function selectModel() {
+  const name=ids("model").value,m=current.models.get(name), c=m.counts;
+  const exampleQuote=isDemo && name===sampleModel;
+  const prices=remembered.get(name)||(exampleQuote?sampleRates:[Array(5).fill(""),Array(5).fill("")]);
+  fields.forEach((list,j)=>list.forEach((e,i)=>{e.disabled=false;e.value=prices[j][i];}));
+  ids("quoteHint").textContent=exampleQuote?"美元 / 百万 token。示例起始价取自 Claude-Code-1（A）和 Claude-Code-2（B）的历史报价，可换成自己的单价。":"按这个模型各自的价目填写，单位为美元 / 百万 token。";
+  const amount=n=>n.toLocaleString("en-US"), unknown=c[3]-m.hour;
+  const pieces=[amount(c[0]),amount(c[1]),amount(c[2]),unknown?"待分配":"0",amount(m.hour)+(unknown?" 已知":"")];
+  pieces.forEach((v,i)=>{countCells[i].textContent=v;});
+  ids("allocation").textContent="写入总计 "+amount(c[3])+"，其中已确认 1 小时 "+amount(m.hour)+"，其余 "+amount(unknown)+" 分别按两档算出费用区间。";
+  ids("source").textContent=fileLabel+" · "+m.days[0]+" 至 "+m.days.at(-1)+" · 此模型 "+m.days.length+" 个用量日"+
+    (current.unpriced?"。全表另有 "+amount(current.unpriced)+" 个未归类 token，未计价。":"");
+  calculate();
+}
+function showReport(report,label,demo) {
+  current=readReport(report);fileLabel=label;isDemo=demo;remembered.clear();
+  const select=ids("model");select.replaceChildren();select.disabled=false;
+  for(const name of current.models.keys()) select.add(new Option(name,name));
+  selectModel();
+}
+function emptyReport(message) {
+  current=null;remembered.clear();ids("model").replaceChildren();ids("model").disabled=true;
+  ids("source").textContent=message;ids("allocation").textContent="";ids("quoteHint").textContent="";
+  ids("calcError").textContent="";clearAmounts();
+  countCells.forEach(e=>{e.textContent="—";});
+  fields.flat().forEach(e=>{e.value="";e.disabled=true;e.removeAttribute("aria-invalid");});
+}
+ids("model").addEventListener("change",selectModel);
+ids("pick").addEventListener("click",()=>ids("file").click());
+ids("demo").addEventListener("click",()=>{generation++;ids("file").value="";showReport(sample,"虚构用量示例",true);});
+ids("file").addEventListener("change",async event=>{
+  const file=event.target.files[0];
+  if(!file) return;
+  const ticket=++generation;
+  emptyReport("正在本机读取文件…");
+  try {
+    const buffer=await file.arrayBuffer();
+    if(ticket===generation) showReport(decodeReport(buffer),file.name,false);
+  } catch(error) {
+    if(ticket===generation) emptyReport("未载入用量。"+(error instanceof SyntaxError?"请检查文件是否为完整 JSON。":error.message));
+  }
+  if(ticket===generation) ids("file").value="";
+});
+makeRows();
+showReport(sample,"虚构用量示例",true);
+</script>
+</body>
+</html>
