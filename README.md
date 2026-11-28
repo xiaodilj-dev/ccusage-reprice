@@ -4,6 +4,8 @@ If you moved last week's Claude Code traffic to a different API provider, what w
 
 ## Try the example
 
+[Open the browser calculator](https://xiaodilj-dev.github.io/ccusage-reprice/) to try the two-day example immediately. To price your own usage, choose a local ccusage daily JSON file and enter two rate cards. The file stays in your browser.
+
 [Download the example ZIP for v1.0.0](https://github.com/xiaodilj-dev/ccusage-reprice/releases/download/v1.0.0/ccusage-reprice-1.0.0.zip) and extract it. Open a terminal in the extracted folder and run the following command with Python 3.8 or newer. On Windows you can use `py -3` in place of `python3`.
 
 ```sh
@@ -50,6 +52,8 @@ Check how much of the next workload your seat covers. Fable usage within an elig
 For usage billed to a bundle, multiply each standard token rate by the amount paid divided by the bundle’s face value. For example, a $1,000 bundle bought for $700 and fully used gives a factor of 0.70. Replace the **second** quote in the example command with `--quote Fable-bundle-fully-used 5.60 28 0.14 7 11.20`. With the fictional data, this gives $2.898000–$3.192000 for the bundle and $0.949720–$1.046110 for Qianliu’s first group. If your existing balance covers the work, you can run it without another purchase. Prices checked November 28, 2026. [Usage bundle prices](https://support.claude.com/en/articles/14246112-buy-usage-bundles) · [中文席位与用量包算例](https://www.plusapi.cn/news/focus/225)
 
 ## 用已有用量比较两条线路
+
+[打开浏览器核价单](https://xiaodilj-dev.github.io/ccusage-reprice/)，可以直接改两天示例的单价看差额。也可以选择本机的 ccusage 日报，按自己的用量重算。
 
 把同一型号在一段时间内的普通输入、输出、缓存读取和缓存写入量，分别套入两份报价。示例使用千流在 2026 年 11 月 26 日展示的两组美元单价。试算其他供应商时，直接替换命令中的五个价格。整份用量文件留在本机。如需千流核价，可向客服提供型号、汇总数量和希望试接的日期。[查看当前分组价格](https://www.plusapi.cn/pricing?keyword=claude-fable-5-2) · [千流预算示例和客服入口](https://www.plusapi.cn/news/focus/225)
 
