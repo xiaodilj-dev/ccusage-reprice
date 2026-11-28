@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src https://launchnest.io; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Reprice your Claude Code token counts against two API quotes. Try the fictional example or calculate locally with your own ccusage report.">
+  <title>ccusage-reprice · Compare two Claude Code rate cards</title>
+  <style>
+    :root { color: #182f4d; background: #eef3f7; font: 17px/1.55 "Source Sans 3", system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 44rem; margin: 2rem auto; padding: clamp(1.2rem, 5vw, 3rem); background: white; border-top: .4rem solid #182f4d; }
+    h1, h2 { line-height: 1.2; margin: 0 0 .6rem; }
+    h1 { font-size: clamp(2rem, 7vw, 2.8rem); letter-spacing: -.04em; }
+    h2 { font-size: 1.22rem; margin-top: 2rem; }
+    p { margin: .4rem 0 1rem; }
+    a { color: #164d85; text-underline-offset: .13em; }
+    a.action { display: inline-block; padding: .55rem 1rem; border-radius: .3rem; background: #164d85; color: white; text-decoration: none; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { padding: .55rem .4rem; border-bottom: 1px solid #d9e1e9; text-align: left; }
+    footer { border-top: 1px solid #d9e1e9; margin-top: 2rem; padding-top: 1rem; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ccusage-reprice</h1>
+    <p>What would last week's Claude Code usage cost on a different API rate card? Try two quotes against the same model and token counts. Your usage file stays on your device.</p>
+    <p><a class="action" href="./">Open the free calculator</a></p>
+    <h2>Try the two-day sample</h2>
+    <p>The calculator opens with fictional usage and prices already filled in. The export groups cache writes together, so the lower and upper estimates price those writes at the five-minute and one-hour rates.</p>
+    <table>
+      <thead><tr><th scope="col">Sample quote</th><th scope="col">Estimated cost (USD)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">A</th><td>0.949720–1.046110</td></tr>
+        <tr><th scope="row">B</th><td>1.583040–1.743620</td></tr>
+      </tbody>
+    </table>
+    <p>With the same cache lifetime on both quotes, B costs an extra $0.633320–$0.697510 for this workload.</p>
+    <h2>Compare your own quotes</h2>
+    <p>Choose your local <code>ccusage</code> daily JSON export in the calculator, select one model and fill in both providers' prices per million tokens. You can also run the calculation from a terminal using the <a href="https://github.com/xiaodilj-dev/ccusage-reprice#try-the-example">Python instructions and sample file</a>.</p>
+    <footer>
+      <p>Maintained by Qianliu API. For a team estimate, send the model and rounded monthly token counts. <a href="mailto:2581198389@qq.com?subject=Team%20quote%20from%20the%20ccusage-reprice%20quickstart">Request a team quote</a>.</p>
+      <a href="https://launchnest.io/p/ccusage-reprice" target="_blank" rel="noopener noreferrer">
+        <img src="https://launchnest.io/badge/ccusage-reprice.svg?variant=listed" alt="ccusage-reprice on LaunchNest" width="220" height="56">
+      </a>
+    </footer>
+  </main>
+</body>
+</html>
