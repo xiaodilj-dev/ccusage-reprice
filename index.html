@@ -50,7 +50,8 @@ a{color:var(--blue);text-underline-offset:.2em}
     <div class="actions">
       <button id="pick" type="button">打开本机用量 JSON</button>
       <input hidden id="file" type="file" accept=".json,application/json">
-      <button id="demo" type="button">载入虚构示例</button>
+      <button id="demo" type="button">载入 Fable 示例</button>
+      <button id="sonnet-cache" type="button">试算 Sonnet 缓存未生效</button>
     </div>
     <p id="source" class="meta" role="status"></p>
     <div class="model"><label for="model">核价模型</label><select id="model"></select></div>
@@ -61,11 +62,14 @@ a{color:var(--blue);text-underline-offset:.2em}
   <section aria-labelledby="rate-title">
     <h2 id="rate-title">两份报价</h2>
     <p class="hint" id="quoteHint"></p>
+    <p class="hint" id="sonnetSource" hidden><a href="https://raw.githubusercontent.com/xiaodilj-dev/qianliu-public-pricing/174253cc5a6c2f6a16f0e1560b8ac0f92091f5b9/prices.json">核对本例采用的 Sonnet 分组费率</a></p>
     <table aria-label="用量与美元单价">
       <thead><tr><th scope="col">计费项</th><th scope="col">token 数</th><th scope="col">报价 A</th><th scope="col">报价 B</th></tr></thead>
       <tbody id="prices"></tbody>
     </table>
     <p id="allocation" class="hint"></p>
+    <label><input id="uncachedB" type="checkbox"> 报价 B 假设没有缓存写入和读取</label>
+    <p id="uncachedBasis" class="hint"></p>
     <p id="calcError" class="error" role="status"></p>
     <div class="results" aria-label="费用估算（美元）" aria-live="polite">
       <div><span>报价 A 合计</span><output id="totalA">—</output></div>
@@ -73,7 +77,7 @@ a{color:var(--blue);text-underline-offset:.2em}
       <div class="delta"><span>B 减 A</span><output id="difference">—</output></div>
     </div>
     <details><summary>怎样读这个差额？</summary>
-      <p>正数表示 B 更贵，负数表示 B 更便宜。两份报价使用同一种缓存期限假设。区间跨过零时，需要更细的缓存写入记录才能判断哪份更省。</p>
+      <p>正数表示 B 更贵，负数表示 B 更便宜。默认两份报价使用同一种缓存期限假设。勾选 B 无缓存时，差额仍包含 A 的写入期限差异。区间跨过零时，需要更细的缓存写入记录才能判断哪份更省。</p>
       <p>日汇总只能用于固定单价。按每次请求的上下文长度分档时，请逐次核算。订阅费、最低消费、税费和实付折扣另计。</p>
     </details>
   </section>
@@ -94,6 +98,13 @@ const labels = ["普通输入","输出","缓存读取","5 分钟写入","1 小�
 const sampleModel = "claude-fable-5-2";
 const sampleRates = [["1.8350","9.1760","0.0459","2.2940","3.6710"],
                      ["3.0590","15.2940","0.0765","3.8240","6.1180"]];
+const sonnetName = "claude-sonnet-5-5";
+const sonnetRates = ["0.458822","2.29411","0.0229411","0.5735275","0.917644"];
+const sonnetUsage = {inputTokens:3000,outputTokens:1500,cacheReadTokens:48000,cacheCreationTokens:24000};
+const sonnetSample = {daily:[{
+  date:"2026-11-29", ...sonnetUsage, totalTokens:76500,
+  modelBreakdowns:[{modelName:sonnetName,...sonnetUsage}]
+}]};
 const sample = {daily:[
   {date:"2026-11-02",inputTokens:110000,outputTokens:25000,cacheReadTokens:700000,cacheCreationTokens:80000,totalTokens:915000,
    modelBreakdowns:[{modelName:sampleModel,inputTokens:100000,outputTokens:20000,cacheReadTokens:700000,cacheCreationTokens:80000,cacheCreation1hTokens:30000},
@@ -197,17 +208,32 @@ function calculate() {
   clearAmounts();
   if(!current) return;
   const totals=[];
+  const model=current.models.get(ids("model").value);
+  const uncachedB=ids("uncachedB").checked;
+  const [ordinary,output,reads,writes]=model.counts;
+  const fullInput=ordinary+reads+writes;
+  ids("uncachedBasis").textContent=uncachedB
+    ? "B 按 "+fullInput.toLocaleString("en-US")+" 个普通输入 token 计费，输出沿用原数。实际是否命中请查看网关用量日志。"
+    : "";
   let message="";
   fields.forEach((list,side)=>{
-    const name=side?"B":"A", values=list.map(el=>el.value);
-    for(const el of list) el.removeAttribute("aria-invalid");
-    if(values.some(v=>!v.trim())) {message="请填齐要比较的五项单价，免费项填 0。";return;}
+    const name=side?"B":"A";
+    const withoutCache=side===1 && uncachedB;
+    list.forEach((el,i)=>{el.disabled=withoutCache && i>=2;el.removeAttribute("aria-invalid");});
+    const active=list.filter(el=>!el.disabled);
+    const values=active.map(el=>el.value);
+    if(values.some(v=>!v.trim())) {message="请填齐参与计算的单价，免费项填 0。";return;}
     try {
-      totals[side]=endpoints(current.models.get(ids("model").value),values);
+      if(withoutCache) {
+        const cost=fullInput*rate(values[0])+output*rate(values[1]);
+        totals[side]=[cost,cost];
+      } else {
+        totals[side]=endpoints(model,values);
+      }
       ids("total"+name).textContent=priceRange(totals[side]);
     } catch(error) {
       message=error.message;
-      for(const el of list) {try{rate(el.value);}catch{el.setAttribute("aria-invalid","true");}}
+      for(const el of active) {try{rate(el.value);}catch{el.setAttribute("aria-invalid","true");}}
     }
   });
   if(totals[0]&&totals[1]) ids("difference").textContent=priceRange(totals[1].map((v,i)=>v-totals[0][i]));
@@ -216,9 +242,17 @@ function calculate() {
 function selectModel() {
   const name=ids("model").value,m=current.models.get(name), c=m.counts;
   const exampleQuote=isDemo && name===sampleModel;
-  const prices=remembered.get(name)||(exampleQuote?sampleRates:[Array(5).fill(""),Array(5).fill("")]);
+  const sonnetExample=isDemo && name===sonnetName;
+  ids("sonnetSource").hidden=!sonnetExample;
+  let prices=remembered.get(name);
+  if(!prices) {
+    prices=[Array(5).fill(""),Array(5).fill("")];
+    if(exampleQuote) prices=sampleRates;
+    if(sonnetExample) prices=[sonnetRates,sonnetRates];
+  }
   fields.forEach((list,j)=>list.forEach((e,i)=>{e.disabled=false;e.value=prices[j][i];}));
   ids("quoteHint").textContent=exampleQuote?"美元 / 百万 token。示例起始价取自 Claude-Code-1（A）和 Claude-Code-2（B）的历史报价，可换成自己的单价。":"按这个模型各自的价目填写，单位为美元 / 百万 token。";
+  if(sonnetExample) ids("quoteHint").textContent="虚构的三次请求。每次重复前缀 24,000 token，另有普通输入 1,000、输出 500。A 假设首次写入、随后两次读取，写入期限待核。两列起始单价均为 2026 年 11 月 29 日 Claude-Code-1 的额度美元 / 百万 token，可替换。";
   const amount=n=>n.toLocaleString("en-US"), unknown=c[3]-m.hour;
   const pieces=[amount(c[0]),amount(c[1]),amount(c[2]),unknown?"待分配":"0",amount(m.hour)+(unknown?" 已知":"")];
   pieces.forEach((v,i)=>{countCells[i].textContent=v;});
@@ -227,20 +261,29 @@ function selectModel() {
     (current.unpriced?"。全表另有 "+amount(current.unpriced)+" 个未归类 token，未计价。":"");
   calculate();
 }
-function showReport(report,label,demo) {
+function showReport(report,label,demo,uncachedB=false) {
   current=readReport(report);fileLabel=label;isDemo=demo;remembered.clear();
+  ids("uncachedB").disabled=false;ids("uncachedB").checked=uncachedB;
   const select=ids("model");select.replaceChildren();select.disabled=false;
   for(const name of current.models.keys()) select.add(new Option(name,name));
   selectModel();
 }
 function emptyReport(message) {
   current=null;remembered.clear();ids("model").replaceChildren();ids("model").disabled=true;
+  ids("sonnetSource").hidden=true;
+  ids("uncachedB").checked=false;ids("uncachedB").disabled=true;ids("uncachedBasis").textContent="";
   ids("source").textContent=message;ids("allocation").textContent="";ids("quoteHint").textContent="";
   ids("calcError").textContent="";clearAmounts();
   countCells.forEach(e=>{e.textContent="—";});
   fields.flat().forEach(e=>{e.value="";e.disabled=true;e.removeAttribute("aria-invalid");});
 }
 ids("model").addEventListener("change",selectModel);
+ids("uncachedB").addEventListener("change",calculate);
+function loadSonnet() {
+  generation++;ids("file").value="";
+  showReport(sonnetSample,"虚构 Sonnet 缓存用量",true,true);
+}
+ids("sonnet-cache").addEventListener("click",loadSonnet);
 ids("pick").addEventListener("click",()=>ids("file").click());
 ids("demo").addEventListener("click",()=>{generation++;ids("file").value="";showReport(sample,"虚构用量示例",true);});
 ids("file").addEventListener("change",async event=>{
@@ -257,7 +300,8 @@ ids("file").addEventListener("change",async event=>{
   if(ticket===generation) ids("file").value="";
 });
 makeRows();
-showReport(sample,"虚构用量示例",true);
+if(location.hash==="#sonnet-cache") loadSonnet();
+else showReport(sample,"虚构用量示例",true);
 </script>
 </body>
 </html>
