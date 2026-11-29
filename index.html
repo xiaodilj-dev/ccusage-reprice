@@ -18,6 +18,7 @@ h2{font-size:1.18rem}
 .source{margin:1.5rem 0;padding:1rem 0;border-block:1px solid var(--line)}
 .actions,.model,.links{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem}
 .actions{margin-bottom:.65rem}
+.lang-nav{text-align:right;margin-bottom:.5rem}.lang-nav button{min-height:2rem;font-size:.9rem}
 button,select,input{font:inherit;color:inherit}
 button,select{min-height:2.65rem;border:1px solid var(--line);border-radius:3px;background:white;padding:.38rem .72rem;cursor:pointer}
 #pick{background:var(--blue);border-color:var(--blue);color:white}
@@ -44,57 +45,66 @@ a{color:var(--blue);text-underline-offset:.2em}
 </head>
 <body>
 <main>
-  <h1>Claude Code 用量核价单</h1>
-  <p class="intro">用同一批 token 比较两份固定单价。日用量文件只在本机读取。</p>
-  <section class="source" aria-label="用量来源">
+  <div class="lang-nav"><button type="button" id="language" lang="en">English</button></div>
+  <h1 data-en="Claude Code cost comparison">Claude Code 用量核价单</h1>
+  <p class="intro" data-en="Apply two rate cards to the same usage. Your daily usage file stays in this browser.">用同一批 token 比较两份固定单价。日用量文件只在本机读取。</p>
+  <section class="source" aria-label="用量来源" data-en-aria="Usage source">
     <div class="actions">
-      <button id="pick" type="button">打开本机用量 JSON</button>
+      <button id="pick" type="button" data-en="Open a local usage file (JSON)">打开本机用量 JSON</button>
       <input hidden id="file" type="file" accept=".json,application/json">
-      <button id="demo" type="button">载入 Fable 示例</button>
-      <button id="sonnet-cache" type="button">试算 Sonnet 缓存未生效</button>
+      <button id="demo" type="button" data-en="Load Fable example">载入 Fable 示例</button>
+      <button id="sonnet-cache" type="button" data-en="Compare Sonnet with and without caching">试算 Sonnet 缓存未生效</button>
     </div>
     <p id="source" class="meta" role="status"></p>
-    <div class="model"><label for="model">核价模型</label><select id="model"></select></div>
-    <details><summary>怎样导出用量？</summary>
-      <p>在已安装 ccusage 的环境中运行 <code>ccusage claude daily --json --no-cost &gt; usage.json</code>。可以加 <code>--since YYYYMMDD --until YYYYMMDD</code> 选定期间，然后在此打开文件。</p>
+    <div class="model"><label for="model" data-en="Model to price">核价模型</label><select id="model"></select></div>
+    <details><summary data-en="How do I export my usage?">怎样导出用量？</summary>
+      <p><span data-en="With ccusage installed, run ">在已安装 ccusage 的环境中运行 </span><code>ccusage claude daily --json --no-cost &gt; usage.json</code><span data-en=". To select a period, add ">。可以加 </span><code>--since YYYYMMDD --until YYYYMMDD</code><span data-en=". Then open the file here."> 选定期间，然后在此打开文件。</span></p>
     </details>
   </section>
   <section aria-labelledby="rate-title">
-    <h2 id="rate-title">两份报价</h2>
+    <h2 id="rate-title" data-en="Rate cards">两份报价</h2>
     <p class="hint" id="quoteHint"></p>
-    <p class="hint" id="sonnetSource" hidden><a href="https://raw.githubusercontent.com/xiaodilj-dev/qianliu-public-pricing/174253cc5a6c2f6a16f0e1560b8ac0f92091f5b9/prices.json">核对本例采用的 Sonnet 分组费率</a></p>
-    <table aria-label="用量与美元单价">
-      <thead><tr><th scope="col">计费项</th><th scope="col">token 数</th><th scope="col">报价 A</th><th scope="col">报价 B</th></tr></thead>
+    <p class="hint" id="sonnetSource" hidden><a data-en="Check the Sonnet rates used in this example" href="https://raw.githubusercontent.com/xiaodilj-dev/qianliu-public-pricing/174253cc5a6c2f6a16f0e1560b8ac0f92091f5b9/prices.json">核对本例采用的 Sonnet 分组费率</a></p>
+    <table aria-label="用量与美元单价" data-en-aria="Usage and rates in USD">
+      <thead><tr><th scope="col" data-en="Charge">计费项</th><th scope="col" data-en="Tokens">token 数</th><th scope="col" data-en="Quote A">报价 A</th><th scope="col" data-en="Quote B">报价 B</th></tr></thead>
       <tbody id="prices"></tbody>
     </table>
     <p id="allocation" class="hint"></p>
-    <label><input id="uncachedB" type="checkbox"> 报价 B 假设没有缓存写入和读取</label>
+    <label><input id="uncachedB" type="checkbox"> <span data-en="Assume no cache writes or reads for quote B">报价 B 假设没有缓存写入和读取</span></label>
     <p id="uncachedBasis" class="hint"></p>
     <p id="calcError" class="error" role="status"></p>
-    <div class="results" aria-label="费用估算（美元）" aria-live="polite">
-      <div><span>报价 A 合计</span><output id="totalA">—</output></div>
-      <div><span>报价 B 合计</span><output id="totalB">—</output></div>
-      <div class="delta"><span>B 减 A</span><output id="difference">—</output></div>
+    <div class="results" aria-label="费用估算（美元）" data-en-aria="Estimated cost in USD" aria-live="polite">
+      <div><span data-en="Quote A total">报价 A 合计</span><output id="totalA">—</output></div>
+      <div><span data-en="Quote B total">报价 B 合计</span><output id="totalB">—</output></div>
+      <div class="delta"><span data-en="B minus A">B 减 A</span><output id="difference">—</output></div>
     </div>
-    <details><summary>怎样读这个差额？</summary>
-      <p>正数表示 B 更贵，负数表示 B 更便宜。默认两份报价使用同一种缓存期限假设。勾选 B 无缓存时，差额仍包含 A 的写入期限差异。区间跨过零时，需要更细的缓存写入记录才能判断哪份更省。</p>
-      <p>日汇总只能用于固定单价。按每次请求的上下文长度分档时，请逐次核算。订阅费、最低消费、税费和实付折扣另计。</p>
+    <details><summary data-en="How do I read the difference?">怎样读这个差额？</summary>
+      <p data-en="A positive difference means B costs more. A negative difference means B costs less. Both quotes use the same cache lifetime assumption unless B has caching disabled. In that case, A’s write lifetime can still change the difference. If the range crosses zero, check your cache write lifetimes before choosing a provider.">正数表示 B 更贵，负数表示 B 更便宜。默认两份报价使用同一种缓存期限假设。勾选 B 无缓存时，差额仍包含 A 的写入期限差异。区间跨过零时，需要更细的缓存写入记录才能判断哪份更省。</p>
+      <p data-en="Daily totals work for flat rates. If a rate changes with context length, price each request separately. Account for subscriptions, minimum charges, taxes and payment discounts separately.">日汇总只能用于固定单价。按每次请求的上下文长度分档时，请逐次核算。订阅费、最低消费、税费和实付折扣另计。</p>
     </details>
   </section>
-  <footer><p>千流 API 维护。打算迁移真实任务时，可先核对分组现价，再用一项可验收的小任务检查实付账单。</p>
-    <nav class="links" aria-label="千流试接">
-      <a href="https://www.plusapi.cn/pricing">核对千流现价</a>
-      <a href="https://www.plusapi.cn/news/focus/225">试接与账单示例</a>
-      <a href="https://www.plusapi.cn/register?channel=c_8evnw2py">注册千流试接</a>
-      <a href="mailto:2581198389@qq.com?subject=Claude%20Code%20%E6%9C%AC%E5%9C%B0%E6%A0%B8%E4%BB%B7%E5%8D%95%EF%BC%9A%E5%9B%A2%E9%98%9F%E8%AF%95%E6%8E%A5">向千流询问团队报价</a>
+  <footer><p data-en="Maintained by Qianliu API. Before moving a workload, check the current group rates and compare one small task against your actual bill.">千流 API 维护。打算迁移真实任务时，可先核对分组现价，再用一项可验收的小任务检查实付账单。</p>
+    <nav class="links" aria-label="千流试接" data-en-aria="Try Qianliu API">
+      <a href="https://www.plusapi.cn/pricing" data-en="Check current group rates">核对千流现价</a>
+      <a href="https://www.plusapi.cn/news/focus/225" data-en="Trial and billing examples (Chinese)">试接与账单示例</a>
+      <a href="https://www.plusapi.cn/register?channel=c_8evnw2py" data-en="Create a Qianliu account">注册千流试接</a>
+      <a id="teamQuote" href="mailto:2581198389@qq.com?subject=Claude%20Code%20%E6%9C%AC%E5%9C%B0%E6%A0%B8%E4%BB%B7%E5%8D%95%EF%BC%9A%E5%9B%A2%E9%98%9F%E8%AF%95%E6%8E%A5" data-en="Request team pricing">向千流询问团队报价</a>
     </nav>
   </footer>
 </main>
 <script>
 "use strict";
 const ids = id => document.getElementById(id);
+let english = new URLSearchParams(location.search).get("lang") === "en";
+const tr = (zh, en) => english ? en : zh;
+function reportError(zh, en) {
+  const error = new Error(tr(zh, en));
+  error.describe = () => tr(zh, en);
+  return error;
+}
 const categories = ["inputTokens","outputTokens","cacheReadTokens","cacheCreationTokens"];
 const labels = ["普通输入","输出","缓存读取","5 分钟写入","1 小时写入"];
+const englishLabels = ["Uncached input","Output","Cache reads","5-minute writes","1-hour writes"];
 const sampleModel = "claude-fable-5-2";
 const sampleRates = [["1.8350","9.1760","0.0459","2.2940","3.6710"],
                      ["3.0590","15.2940","0.0765","3.8240","6.1180"]];
@@ -114,40 +124,40 @@ const sample = {daily:[
 ]};
 
 function tokens(row,key) {
-  if (!Number.isSafeInteger(row[key]) || row[key]<0) throw Error(key+" 须为可精确表示的非负整数。");
+  if (!Number.isSafeInteger(row[key]) || row[key]<0) throw reportError(key+" 须为可精确表示的非负整数。",key+" must be a non-negative safe integer.");
   return BigInt(row[key]);
 }
 function readReport(report) {
-  if (!Array.isArray(report?.daily)) throw Error("请使用 ccusage claude daily 的 JSON 日报。");
+  if (!Array.isArray(report?.daily)) throw reportError("请使用 ccusage claude daily 的 JSON 日报。","Use a JSON report from ccusage claude daily.");
   const dates=new Set(), models=new Map();
   let unpriced=0n;
   for(const day of report.daily) {
     const date=day?.date;
     if(typeof date!=="string" || !/^\d{4}-\d\d-\d\d$/.test(date) || date.startsWith("0000") || !Number.isFinite(Date.parse(date)) ||
        new Date(date).toISOString().slice(0,10)!==date || dates.has(date))
-      throw Error("日报中有无效或重复的日期。");
+      throw reportError("日报中有无效或重复的日期。","The report contains an invalid or duplicate date.");
     dates.add(date);
-    if(!Array.isArray(day.modelBreakdowns)) throw Error(date+" 缺少按模型明细。");
+    if(!Array.isArray(day.modelBreakdowns)) throw reportError(date+" 缺少按模型明细。","Missing model breakdowns for "+date+".");
     const dayTotals=[0n,0n,0n,0n], seen=new Set();
     for(const entry of day.modelBreakdowns) {
       const name=entry?.modelName;
-      if(typeof name!=="string" || !name.trim() || seen.has(name)) throw Error(date+" 的模型名为空或重复。");
+      if(typeof name!=="string" || !name.trim() || seen.has(name)) throw reportError(date+" 的模型名为空或重复。","Empty or duplicate model name on "+date+".");
       seen.add(name);
       const counts=categories.map(key=>tokens(entry,key));
       const hour="cacheCreation1hTokens" in entry ? tokens(entry,"cacheCreation1hTokens") : 0n;
-      if(hour>counts[3]) throw Error(date+" 的一小时写入多于写入总量。");
+      if(hour>counts[3]) throw reportError(date+" 的一小时写入多于写入总量。","One-hour writes exceed total writes on "+date+".");
       if(!models.has(name)) models.set(name,{counts:[0n,0n,0n,0n],hour:0n,days:[]});
       const model=models.get(name);
       counts.forEach((n,i)=>{dayTotals[i]+=n;model.counts[i]+=n;});
       model.hour+=hour;
       model.days.push(date);
     }
-    if(categories.some((key,i)=>tokens(day,key)!==dayTotals[i])) throw Error(date+" 的分项与日汇总不一致。");
+    if(categories.some((key,i)=>tokens(day,key)!==dayTotals[i])) throw reportError(date+" 的分项与日汇总不一致。","Model counts do not add up to the daily totals on "+date+".");
     const remainder=tokens(day,"totalTokens")-dayTotals.reduce((a,b)=>a+b,0n);
-    if(remainder<0n) throw Error(date+" 的总量低于已分类用量。");
+    if(remainder<0n) throw reportError(date+" 的总量低于已分类用量。","Classified tokens exceed the daily total on "+date+".");
     unpriced+=remainder;
   }
-  if(!models.size) throw Error("日报中没有按模型划分的用量。");
+  if(!models.size) throw reportError("日报中没有按模型划分的用量。","No usage by model was found in this report.");
   for(const m of models.values()) m.days.sort();
   return {models,unpriced};
 }
@@ -156,7 +166,7 @@ function readReport(report) {
 const scale=10000000000n;
 function rate(value) {
   const s=value.trim();
-  if(!/^(?:\d{1,14}(?:\.\d{0,10})?|\.\d{1,10})$/.test(s)) throw Error("请输入非负美元单价，最多 10 位小数。");
+  if(!/^(?:\d{1,14}(?:\.\d{0,10})?|\.\d{1,10})$/.test(s)) throw Error(tr("请输入非负美元单价，最多 10 位小数。","Enter a non-negative USD rate with up to 14 integer digits and 10 decimal places."));
   const [whole,fraction=""]=s.split(".");
   return BigInt(whole||"0")*scale+BigInt(fraction.padEnd(10,"0"));
 }
@@ -176,7 +186,7 @@ function dollars(value) {
 }
 function priceRange([a,b]) {
   const low=dollars(a<b?a:b),high=dollars(a<b?b:a);
-  return low===high?low:low+" ～ "+high;
+  return low===high?low:low+tr(" ～ "," to ")+high;
 }
 function decodeReport(buffer) {
   const b=new Uint8Array(buffer);
@@ -185,19 +195,18 @@ function decodeReport(buffer) {
   else if((b[0]===254&&b[1]===255)||b[0]===0) encoding="utf-16be";
   return JSON.parse(new TextDecoder(encoding,{fatal:true}).decode(b));
 }
-let current, fileLabel, isDemo, generation=0;
+let current, fileLabel, isDemo, emptyStatus, generation=0;
 const remembered=new Map(), countCells=[], fields=[[],[]];
 function makeRows() {
-  labels.forEach((label,i)=>{
+  labels.forEach((_,i)=>{
     const row=ids("prices").insertRow(), head=document.createElement("th");
-    head.scope="row";head.textContent=label;row.append(head);
+    head.scope="row";row.append(head);
     const count=row.insertCell();count.className="count";countCells.push(count);
-    ["A","B"].forEach((letter,side)=>{
+    fields.forEach(list=>{
       const input=document.createElement("input");
       input.type="text";input.inputMode="decimal";input.dataset.rate="";
-      input.setAttribute("aria-label","报价 "+letter+"，"+label+"，美元每百万 token");
       input.addEventListener("input",()=>{remembered.set(ids("model").value,fields.map(list=>list.map(e=>e.value)));calculate();});
-      fields[side][i]=input;row.insertCell().append(input);
+      list[i]=input;row.insertCell().append(input);
     });
   });
 }
@@ -213,7 +222,8 @@ function calculate() {
   const [ordinary,output,reads,writes]=model.counts;
   const fullInput=ordinary+reads+writes;
   ids("uncachedBasis").textContent=uncachedB
-    ? "B 按 "+fullInput.toLocaleString("en-US")+" 个普通输入 token 计费，输出沿用原数。实际是否命中请查看网关用量日志。"
+    ? tr("B 按 "+fullInput.toLocaleString("en-US")+" 个普通输入 token 计费，输出沿用原数。实际是否命中请查看网关用量日志。",
+         "B bills "+fullInput.toLocaleString("en-US")+" input tokens at the uncached rate and keeps the same output count. Check your gateway log for actual cache hits.")
     : "";
   let message="";
   fields.forEach((list,side)=>{
@@ -222,7 +232,7 @@ function calculate() {
     list.forEach((el,i)=>{el.disabled=withoutCache && i>=2;el.removeAttribute("aria-invalid");});
     const active=list.filter(el=>!el.disabled);
     const values=active.map(el=>el.value);
-    if(values.some(v=>!v.trim())) {message="请填齐参与计算的单价，免费项填 0。";return;}
+    if(values.some(v=>!v.trim())) {message=tr("请填齐参与计算的单价，免费项填 0。","Enter each applicable rate. Use 0 for a free item.");return;}
     try {
       if(withoutCache) {
         const cost=fullInput*rate(values[0])+output*rate(values[1]);
@@ -251,14 +261,21 @@ function selectModel() {
     if(sonnetExample) prices=[sonnetRates,sonnetRates];
   }
   fields.forEach((list,j)=>list.forEach((e,i)=>{e.disabled=false;e.value=prices[j][i];}));
-  ids("quoteHint").textContent=exampleQuote?"美元 / 百万 token。示例起始价取自 Claude-Code-1（A）和 Claude-Code-2（B）的历史报价，可换成自己的单价。":"按这个模型各自的价目填写，单位为美元 / 百万 token。";
-  if(sonnetExample) ids("quoteHint").textContent="虚构的三次请求。每次重复前缀 24,000 token，另有普通输入 1,000、输出 500。A 假设首次写入、随后两次读取，写入期限待核。两列起始单价均为 2026 年 11 月 29 日 Claude-Code-1 的额度美元 / 百万 token，可替换。";
+  ids("quoteHint").textContent=exampleQuote
+    ? tr("美元 / 百万 token。示例起始价取自 Claude-Code-1（A）和 Claude-Code-2（B）的历史报价，可换成自己的单价。",
+         "USD per million tokens. A and B start with historical rates for Claude-Code-1 and Claude-Code-2. Replace them with your own quotes.")
+    : tr("按这个模型各自的价目填写，单位为美元 / 百万 token。","Enter both providers’ rates for this model in USD per million tokens.");
+  if(sonnetExample) ids("quoteHint").textContent=tr("虚构的三次请求。每次重复前缀 24,000 token，另有普通输入 1,000、输出 500。A 假设首次写入、随后两次读取，写入期限待核。两列起始单价均为 2026 年 11 月 29 日 Claude-Code-1 的额度美元 / 百万 token，可替换。",
+    "Three fictional requests share a 24,000-token prefix. Each adds 1,000 uncached input tokens and 500 output tokens. A assumes one cache write of unknown duration and two hits. Both quotes start with Claude-Code-1 rates from November 29, 2026, in USD credits per million tokens.");
   const amount=n=>n.toLocaleString("en-US"), unknown=c[3]-m.hour;
-  const pieces=[amount(c[0]),amount(c[1]),amount(c[2]),unknown?"待分配":"0",amount(m.hour)+(unknown?" 已知":"")];
+  const pieces=[amount(c[0]),amount(c[1]),amount(c[2]),unknown?tr("待分配","Unknown split"):"0",amount(m.hour)+(unknown?tr(" 已知"," known"):"")];
   pieces.forEach((v,i)=>{countCells[i].textContent=v;});
-  ids("allocation").textContent="写入总计 "+amount(c[3])+"，其中已确认 1 小时 "+amount(m.hour)+"，其余 "+amount(unknown)+" 分别按两档算出费用区间。";
-  ids("source").textContent=fileLabel+" · "+m.days[0]+" 至 "+m.days.at(-1)+" · 此模型 "+m.days.length+" 个用量日"+
-    (current.unpriced?"。全表另有 "+amount(current.unpriced)+" 个未归类 token，未计价。":"");
+  ids("allocation").textContent=tr("写入总计 "+amount(c[3])+"，其中已确认 1 小时 "+amount(m.hour)+"，其余 "+amount(unknown)+" 分别按两档算出费用区间。",
+    "Of "+amount(c[3])+" cache write tokens, "+amount(m.hour)+" are confirmed one-hour writes. The cost range prices the remaining "+amount(unknown)+" at each write rate.");
+  const sourceLabel=isDemo&&english?(current.models.has(sonnetName)?"Fictional Sonnet cache example":"Fictional usage example"):fileLabel;
+  ids("source").textContent=sourceLabel+" · "+m.days[0]+tr(" 至 "," to ")+m.days.at(-1)+" · "+
+    tr("此模型 "+m.days.length+" 个用量日",m.days.length+(m.days.length===1?" usage day":" usage days")+" for this model")+
+    (current.unpriced?tr("。全表另有 "+amount(current.unpriced)+" 个未归类 token，未计价。",". The report contains "+amount(current.unpriced)+" additional unclassified tokens, excluded from the estimates."):"");
   calculate();
 }
 function showReport(report,label,demo,uncachedB=false) {
@@ -269,10 +286,11 @@ function showReport(report,label,demo,uncachedB=false) {
   selectModel();
 }
 function emptyReport(message) {
+  emptyStatus=message;
   current=null;remembered.clear();ids("model").replaceChildren();ids("model").disabled=true;
   ids("sonnetSource").hidden=true;
   ids("uncachedB").checked=false;ids("uncachedB").disabled=true;ids("uncachedBasis").textContent="";
-  ids("source").textContent=message;ids("allocation").textContent="";ids("quoteHint").textContent="";
+  ids("source").textContent=message();ids("allocation").textContent="";ids("quoteHint").textContent="";
   ids("calcError").textContent="";clearAmounts();
   countCells.forEach(e=>{e.textContent="—";});
   fields.flat().forEach(e=>{e.value="";e.disabled=true;e.removeAttribute("aria-invalid");});
@@ -290,16 +308,46 @@ ids("file").addEventListener("change",async event=>{
   const file=event.target.files[0];
   if(!file) return;
   const ticket=++generation;
-  emptyReport("正在本机读取文件…");
+  emptyReport(()=>tr("正在本机读取文件…","Reading your file locally…"));
   try {
     const buffer=await file.arrayBuffer();
     if(ticket===generation) showReport(decodeReport(buffer),file.name,false);
   } catch(error) {
-    if(ticket===generation) emptyReport("未载入用量。"+(error instanceof SyntaxError?"请检查文件是否为完整 JSON。":error.message));
+    if(ticket===generation) emptyReport(()=>tr("未载入用量。","Could not load usage. ")+(error instanceof SyntaxError
+      ? tr("请检查文件是否为完整 JSON。","Check that the file contains complete JSON.")
+      : error.describe ? error.describe() : tr("请检查文件编码与内容。","Check the file encoding and contents.")));
   }
   if(ticket===generation) ids("file").value="";
 });
+const translatedText=Array.from(document.querySelectorAll("[data-en]"),el=>[el,el.textContent]);
+const translatedAria=Array.from(document.querySelectorAll("[data-en-aria]"),el=>[el,el.getAttribute("aria-label")]);
+const originalMail=ids("teamQuote").href;
+function displayLanguage() {
+  document.documentElement.lang=tr("zh-CN","en");
+  document.title=tr("Claude Code 用量核价单 · 千流 API","Claude Code cost comparison · Qianliu API");
+  const toggle=ids("language");
+  toggle.textContent=tr("English","中文");toggle.lang=tr("en","zh-CN");
+  translatedText.forEach(([el,zh])=>{el.textContent=tr(zh,el.dataset.en);});
+  translatedAria.forEach(([el,zh])=>el.setAttribute("aria-label",tr(zh,el.dataset.enAria)));
+  Array.from(ids("prices").rows).forEach((row,i)=>{
+    const label=tr(labels[i],englishLabels[i]);
+    row.cells[0].textContent=label;
+    ["A","B"].forEach((letter,j)=>fields[j][i].setAttribute("aria-label",tr("报价 "+letter+"，"+label+"，美元每百万 token","Quote "+letter+", "+label+", USD per million tokens")));
+  });
+  ids("teamQuote").href=tr(originalMail,"mailto:2581198389@qq.com?subject="+encodeURIComponent("Claude Code usage estimate – team trial")+"&body="+encodeURIComponent("Model and expected monthly token counts:\r\nCurrent cache usage (if known):\r\nPreferred trial date:"));
+  if(current) selectModel();
+  else if(emptyStatus) ids("source").textContent=emptyStatus();
+}
+ids("language").addEventListener("click",()=>{
+  english=!english;
+  if(location.protocol==="https:"||location.protocol==="http:") {
+    const url=new URL(location.href);url.searchParams.set("lang",tr("zh","en"));
+    history.replaceState(null,"",url);
+  }
+  displayLanguage();
+});
 makeRows();
+displayLanguage();
 if(location.hash==="#sonnet-cache") loadSonnet();
 else showReport(sample,"虚构用量示例",true);
 </script>

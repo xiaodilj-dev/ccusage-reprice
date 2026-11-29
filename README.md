@@ -4,7 +4,7 @@ If you moved last week's Claude Code traffic to a different API provider, what w
 
 ## Try the example
 
-[Open the browser calculator](https://xiaodilj-dev.github.io/ccusage-reprice/) to try the two-day example immediately. To price your own usage, choose a local ccusage daily JSON file and enter two rate cards. The file stays in your browser.
+[Open the browser calculator](https://xiaodilj-dev.github.io/ccusage-reprice/?lang=en) to try the two-day example immediately. To price your own usage, choose a local ccusage daily JSON file and enter two rate cards. The file stays in your browser.
 
 [Download the example ZIP for v1.0.0](https://github.com/xiaodilj-dev/ccusage-reprice/releases/download/v1.0.0/ccusage-reprice-1.0.0.zip) and extract it. Open a terminal in the extracted folder and run the following command with Python 3.8 or newer. On Windows you can use `py -3` in place of `python3`.
 
