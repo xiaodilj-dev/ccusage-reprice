@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src https://launchnest.io; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YufIUNl28Rz9UTONF8uawIbVXrffO1XBzX4KaK2G6JM='; style-src 'unsafe-inline'; img-src https://launchnest.io; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Reprice your Claude Code token counts against two API quotes. Try the fictional example or calculate locally with your own ccusage report.">
   <title>ccusage-reprice · Compare two Claude Code rate cards</title>
   <style>
@@ -27,7 +27,7 @@
   <main>
     <h1>ccusage-reprice</h1>
     <p>What would last week's Claude Code usage cost on a different API rate card? Try two quotes against the same model and token counts. Your usage file stays on your device.</p>
-    <p><a class="action" href="./">Open the free calculator</a></p>
+    <p><a class="action" id="calculator" href="./?lang=en">Open the free calculator</a></p>
     <h2>Try the two-day sample</h2>
     <p>The calculator opens with fictional usage and prices already filled in. The export groups cache writes together, so the lower and upper estimates price those writes at the five-minute and one-hour rates.</p>
     <table>
@@ -47,5 +47,10 @@
       </a>
     </footer>
   </main>
+  <script>
+    if (new URLSearchParams(location.search).get("ref") === "launchnest") {
+      document.getElementById("calculator").href = "./?lang=en&ref=launchnest";
+    }
+  </script>
 </body>
 </html>

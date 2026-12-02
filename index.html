@@ -87,7 +87,7 @@ a{color:var(--blue);text-underline-offset:.2em}
     <nav class="links" aria-label="千流试接" data-en-aria="Try Qianliu API">
       <a href="https://www.plusapi.cn/pricing" data-en="Check current group rates">核对千流现价</a>
       <a href="https://www.plusapi.cn/news/focus/225" data-en="Trial and billing examples (Chinese)">试接与账单示例</a>
-      <a href="https://www.plusapi.cn/register?channel=c_8evnw2py" data-en="Create a Qianliu account">注册千流试接</a>
+      <a id="register" href="https://www.plusapi.cn/register?channel=c_8evnw2py" data-en="Create a Qianliu account">注册千流试接</a>
       <a id="teamQuote" href="mailto:2581198389@qq.com?subject=Claude%20Code%20%E6%9C%AC%E5%9C%B0%E6%A0%B8%E4%BB%B7%E5%8D%95%EF%BC%9A%E5%9B%A2%E9%98%9F%E8%AF%95%E6%8E%A5" data-en="Request team pricing">向千流询问团队报价</a>
     </nav>
   </footer>
@@ -95,7 +95,11 @@ a{color:var(--blue);text-underline-offset:.2em}
 <script>
 "use strict";
 const ids = id => document.getElementById(id);
-let english = new URLSearchParams(location.search).get("lang") === "en";
+const query = new URLSearchParams(location.search);
+let english = query.get("lang") === "en";
+if (query.get("ref") === "launchnest") {
+  document.getElementById("register").href = "https://www.plusapi.cn/register?channel=c_bp41jiou";
+}
 const tr = (zh, en) => english ? en : zh;
 function reportError(zh, en) {
   const error = new Error(tr(zh, en));
